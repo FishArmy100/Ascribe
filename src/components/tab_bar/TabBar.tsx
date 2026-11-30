@@ -1,15 +1,11 @@
-import ImageButton, { BUTTON_PADDING, BUTTON_SIZE } from "@components/core/ImageButton";
-import { AppBar, Box, Divider, Stack, useTheme } from "@mui/material";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import * as images from "@assets";
-import { use_app_i18n } from "@components/providers/LanguageProvider";
+import { BUTTON_PADDING, BUTTON_SIZE } from "@components/core/ImageButton";
+import { AppBar, Box, useTheme } from "@mui/material";
+import React from "react";
 import __t from "@fisharmy100/react-auto-i18n";
-import { use_view_history } from "@components/providers/ViewHistoryProvider";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { UnlistenFn } from "@tauri-apps/api/event";
 import WindowControlButtons from "./WindowControlButtons";
 import AscribeIcon from "./AscribeIcon";
 import TabBarTabs from "./TabBarTabs";
+import NavButtons from "./NavButtons";
 
 export type TabBarProps = {
 
@@ -59,9 +55,12 @@ export default function TabBar({
             >
                 <AscribeIcon />
             </Box>
+            <NavButtons 
+                left={theme.spacing(BUTTON_SIZE + BUTTON_PADDING * 2)}
+            />
             <TabBarTabs 
-                width={`calc(100vw - ${theme.spacing(BUTTON_SIZE * 4 + BUTTON_PADDING * 9 + 10)})`} 
-                left={theme.spacing(BUTTON_SIZE + BUTTON_PADDING * 2)} 
+                width={`calc(100vw - ${theme.spacing(BUTTON_SIZE * 6 + BUTTON_PADDING * 12 + 10)})`} 
+                left={theme.spacing(BUTTON_SIZE * 3 + BUTTON_PADDING * 7)}
             />
             <WindowControlButtons />
         </AppBar>

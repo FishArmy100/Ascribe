@@ -49,9 +49,8 @@ pub enum ViewHistoryCommand
     },
     SwapTabs
     {
-        window_start: String,
+        window: String,
         tab_start: u32,
-        window_end: String,
         tab_end: u32,
     },
     PushModWordSearch
@@ -144,9 +143,9 @@ pub fn run_view_history_command(
             
             Some(serde_json::to_string(&result).unwrap())
         },
-        ViewHistoryCommand::SwapTabs { window_start, tab_start, window_end, tab_end } => {
+        ViewHistoryCommand::SwapTabs { window, tab_start, tab_end } => {
             let result = update_view_history(view_history, &app_handle, |view_history| {
-                view_history.swap_tabs(&window_start, tab_start, &window_end, tab_end)
+                view_history.swap_tabs(&window, tab_start, tab_end)
             });
             
             Some(serde_json::to_string(&result).unwrap())

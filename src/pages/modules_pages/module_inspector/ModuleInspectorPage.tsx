@@ -124,7 +124,6 @@ const ModuleInspectorPageContent = React.memo(function ModuleInspectorPageConten
                     sx={{
                         ml: 2,
                         mr: 2,
-                        mb: `calc(100vh - (${theme.spacing(14)}))`,
                     }}
                 >
                     <Typography 

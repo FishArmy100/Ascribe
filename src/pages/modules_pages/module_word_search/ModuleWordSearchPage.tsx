@@ -99,7 +99,6 @@ const ModuleWordSearchPageContent = React.memo(function ModuleInspectorPageConte
                     sx={{
                         ml: 2,
                         mr: 2,
-                        mb: `calc(100vh - (${theme.spacing(14)}))`,
                     }}
                 >
                     <Box>

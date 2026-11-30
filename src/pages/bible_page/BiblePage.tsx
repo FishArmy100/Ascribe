@@ -12,7 +12,7 @@ import AudioPlayer from "@components/audio_player/AudioPlayer";
 import { use_tts_player } from "@components/providers/TtsPlayerProvider";
 import PopoverManager, { PopoverData } from "@components/popovers/PopoverManager";
 import { ChapterHistoryEntry, VerseHistoryEntry } from "@interop/view_history";
-import { NavigationButton } from "./NavigationButton";
+import { ChapterNavButton } from "./ChapterNavButton";
 import { LoadingSpinner } from "../LoadingSpinner";
 import { get_handle_ref_clicked_callback } from "../page_utils";
 import { BiblePageToolbar } from "./BiblePageToolbar";
@@ -266,7 +266,7 @@ function BiblePage({
 				on_click_player={handle_player_button_click}
 			/>
 			
-			<NavigationButton 
+			<ChapterNavButton 
 				direction="left"
 				on_click={handle_previous_chapter}
 				button_width={button_width}
@@ -275,7 +275,6 @@ function BiblePage({
 
 			<Box
 				sx={{
-					mb: `calc(100vh - (${theme.spacing(14)}))`,
 					display: "flex",
 					justifyContent: "center",
 					width: "100%",
@@ -303,7 +302,7 @@ function BiblePage({
 				)}
 			</Box>
 
-			<NavigationButton 
+			<ChapterNavButton 
 				direction="right"
 				on_click={handle_next_chapter}
 				button_width={button_width}

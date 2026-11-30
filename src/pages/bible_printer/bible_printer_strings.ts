@@ -8,10 +8,6 @@ export function use_bible_printer_strings()
 {
     const i18n = use_app_i18n();
     const object = useMemo(() => ({
-        back_tooltip: __t(
-            "pages.bible_printer.tooltips.back",
-            "Back",
-        ),
         download_tooltip: __t(
             "pages.bible_printer.tooltips.download",
             "Download as Pdf",

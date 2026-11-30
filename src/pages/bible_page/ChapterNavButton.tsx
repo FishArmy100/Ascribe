@@ -5,19 +5,19 @@ import React, { useMemo } from "react";
 import use_bible_page_strings from "./bible_page_strings";
 import { play_sfx } from "@interop/sfx";
 
-export type NavigationButtonProps = {
+export type ChapterNavButtonProps = {
 	direction: 'left' | 'right';
 	on_click: () => void;
 	button_width: number;
 	button_spacing: number;
 }
 
-export const NavigationButton = React.memo(({
+export const ChapterNavButton = React.memo(({
 	direction, 
 	on_click, 
 	button_width, 
 	button_spacing
-}: NavigationButtonProps) => {
+}: ChapterNavButtonProps) => {
 	const theme = useTheme();
 	const is_left = direction === 'left';
 	const strings = use_bible_page_strings();
@@ -53,4 +53,4 @@ export const NavigationButton = React.memo(({
 		/>
 	);
 });
-NavigationButton.displayName = 'NavigationButton';
+ChapterNavButton.displayName = 'NavigationButton';

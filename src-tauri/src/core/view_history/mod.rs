@@ -204,17 +204,18 @@ impl ViewHistory
         true
     }
 
-    pub fn swap_tabs(&mut self, start_window: &str, start_tab: u32, end_window: &str, end_tab: u32) -> bool
+    pub fn swap_tabs(&mut self, window: &str, start_tab: u32, end_tab: u32) -> bool
     {
-        let [Some(start_window), Some(end_window)] = self.windows.get_disjoint_mut([start_window, end_window]) else {
+        let Some(window) = self.windows.get_mut(window) else {
             return false;
         };
 
-        let Some(start_tab) = start_window.tabs.get_mut(start_tab as usize) else {
-            return false;
-        };
+        if start_tab == end_tab
+        {
+            return true;
+        }
 
-        let Some(end_tab) = end_window.tabs.get_mut(end_tab as usize) else {
+        let Ok([start_tab, end_tab]) = window.tabs.get_disjoint_mut([start_tab as usize, end_tab as usize]) else {
             return false;
         };
 

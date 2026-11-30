@@ -3,6 +3,7 @@ import __t from "@fisharmy100/react-auto-i18n";
 import { Box, Typography, useTheme } from "@mui/material";
 import { useMemo } from "react";
 import * as meta from "@src/meta";
+import { PAGE_HEADER_SPACING } from "@src/pages/page_utils";
 
 
 export default function Footer(): React.ReactElement
@@ -20,7 +21,7 @@ export default function Footer(): React.ReactElement
                 bgcolor: theme.palette.primary.dark,
                 color: theme.palette.primary.contrastText,
                 py: 1,
-                mt: "auto",
+                mt: `calc(100vh - ${theme.spacing(PAGE_HEADER_SPACING + 10)})`,
             }}
         >
             <Typography 

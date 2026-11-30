@@ -27,12 +27,6 @@ export default function InfoPageToolbar(): React.ReactElement
         <TopBar
             right_aligned={1}
         >
-            <ImageButton 
-                image={images.backward}
-                tooltip={strings.back_tooltip}
-                on_click={handle_back_clicked}
-            />
-
             <SubMenuDropdown />
         </TopBar>
     )

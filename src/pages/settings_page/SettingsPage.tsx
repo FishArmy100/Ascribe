@@ -34,7 +34,6 @@ export default function SettingsPage(): React.ReactElement
                     sx={{
                         mr: 5,
                         ml: 5,
-                        mb: `calc(100vh - ${theme.spacing(12)})`,
                         width: `calc(min(80vw, ${theme.spacing(75)}))`,
                     }}
                 >

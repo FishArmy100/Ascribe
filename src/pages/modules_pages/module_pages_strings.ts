@@ -12,14 +12,6 @@ export default function use_module_pages_strings()
             "Select range {{$title}}",
             {title}
         ),
-        next_page: __t(
-            "pages.module.tooltips.next",
-            "To next page",
-        ),
-        previous_page: __t(
-            "pages.module.tooltips.previous",
-            "To previous page",
-        ),
         expand_module_tooltip: __t(
             "pages.modules.tooltips.expand_module",
             "Expand module information",

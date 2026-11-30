@@ -188,11 +188,7 @@ export default function SearchPage({
     return (
         <Box>
             <SearchPageToolbar entry={entry}/>
-            <Box
-                sx={{
-                    mb: `calc(100vh - (${theme.spacing(14)}))`,
-                }}
-            >
+            <Box>
                 {content}
             </Box>
             <Footer />

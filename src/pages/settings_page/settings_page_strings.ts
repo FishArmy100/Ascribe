@@ -20,10 +20,6 @@ export default function use_settings_page_strings()
             "pages.settings.font.tooltip",
             "Select font"
         ),
-        back_tooltip: __t(
-            "pages.settings.back.tooltip",
-            "Back",
-        ),
         select_theme_title: __t(
             "pages.settings.theme.title",
             "Theme:"

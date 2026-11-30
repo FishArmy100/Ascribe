@@ -4,7 +4,7 @@ import { use_view_history } from "../../components/providers/ViewHistoryProvider
 import { ViewHistoryEntry } from "../../interop/view_history";
 import * as bible from "../../interop/bible"
 import * as images from "../../assets";
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import SubMenuDropdown from "@components/SubMenuDropdown";
 import ReadingsDisplay from "@components/readings_display/ReadingsDisplay";
 import use_bible_page_strings from "./bible_page_strings";
@@ -58,28 +58,12 @@ export const BiblePageToolbar = React.memo(function BiblePageToolbar({
 				flexItem 
 			/>
 			<ImageButton
-				image={images.arrow_turn_left}
-				tooltip={strings.nav_back_tooltip}
-				disabled={view_history.can_go_back}
-				on_click={() => view_history.back()}
-			/>
-			<ImageButton
-				image={images.arrow_turn_right}
-				tooltip={strings.nav_forward_tooltip}
-				disabled={view_history.can_go_forward}
-				on_click={() => view_history.forward()}
-			/>
-			<ImageButton
 				image={images.volume_high}
 				tooltip={strings.play_audio_tooltip}
 				on_click={() => {
 					on_click_player();
 				}}
 				active={player_open}
-			/>
-			<Divider 
-				orientation="vertical"
-				flexItem
 			/>
 			<ReadingsDisplay />
 

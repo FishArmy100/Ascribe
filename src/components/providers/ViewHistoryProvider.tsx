@@ -16,17 +16,19 @@ export interface ViewHistoryContextType
     forward(): Promise<boolean>
     close_window(): Promise<boolean>
     close_tab(tab_index: number): Promise<boolean>
-    swap_tabs(window_start: string, tab_start: number, window_end: string, tab_end: string): Promise<boolean>
+    swap_tabs(window: string, tab_start: number, tab_end: number): Promise<boolean>
     push_mod_word_search(search: string, searched_modules: string[]): Promise<string | null>
     push_search(search: string): Promise<string | null>
     clear_all(): Promise<void>
     push_ref_id(id: RefId): Promise<void>,
     to_last_bible_entry(): Promise<boolean>,
+
     readonly tab_index: number,
     readonly can_go_back: boolean,
     readonly can_go_forward: boolean,
 
     get_info(): ViewHistoryInfo,
+    get_window_tabs(): ViewHistoryEntry[],
     get_current(): ViewHistoryEntry,
 }
 
@@ -40,6 +42,8 @@ export function ViewHistoryProvider({
     children,
 }: ViewHistoryProviderProps): React.ReactElement
 {
+    const deep_copy = use_deep_copy();
+
     const [current, set_current] = useState<ViewHistoryInfo | null>(null);
     const tab_index = useMemo(() => {
         return current?.windows.find(w => w.id == WINDOW_ID)?.selected_tab ?? 0;
@@ -49,6 +53,11 @@ export function ViewHistoryProvider({
         const default_entry: ViewHistoryEntry = { type: "chapter", chapter: { book: "Gen", chapter: 1 } };
         return current?.windows.find(w => w.id == WINDOW_ID)?.tabs[tab_index] ?? default_entry
     }, [tab_index, current]);
+
+    const get_window_tabs = useCallback((): ViewHistoryEntry[] => {
+        const tabs = current?.windows.find(w => w.id == WINDOW_ID)?.tabs ?? [];
+        return deep_copy(tabs);
+    }, [current])
 
     const push_ref_id = use_push_ref_id();
 
@@ -82,9 +91,10 @@ export function ViewHistoryProvider({
         tab_index,
         
         get_current,
+        get_window_tabs,
         to_last_bible_entry: () => vh.backend_vh_to_last_bible_page(WINDOW_ID, tab_index),
         can_go_back: current?.windows.find(w => w.id == WINDOW_ID)?.is_first ?? false,
-        can_go_forward: current?.windows.find(w => w.id == WINDOW_ID)?.is_first ?? false,
+        can_go_forward: current?.windows.find(w => w.id == WINDOW_ID)?.is_last ?? false,
     }), [current, get_current, WINDOW_ID, tab_index]);
 
     return (

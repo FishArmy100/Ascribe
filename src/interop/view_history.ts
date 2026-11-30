@@ -1,7 +1,15 @@
 import { invoke } from "@tauri-apps/api/core";
-import { ChapterId } from "./bible";
+import { ChapterId, use_format_chapter_id, use_format_verse_id } from "./bible";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
-import { WordSearchQuery } from "./searching";
+import { pretty_print_word_search_query, WordSearchQuery } from "./searching";
+import { useCallback, useMemo } from "react";
+import { use_app_i18n } from "@components/providers/LanguageProvider";
+import __t from "@fisharmy100/react-auto-i18n";
+import { use_module_configs } from "@components/providers/ModuleConfigProvider";
+import { use_module_infos } from "@components/providers/ModuleInfoProvider";
+import { use_format_ref_id } from "./bible/ref_id";
+import { use_bible_display_settings } from "@components/providers/BibleDisplaySettingsProvider";
+import { use_bible_infos } from "@components/providers/BibleInfoProvider";
 
 export type EntrySelector = |{
     type: "page",
@@ -87,6 +95,75 @@ export type ViewHistoryChangedEvent = {
     old: ViewHistoryInfo,
     new: ViewHistoryInfo,
 };
+
+export function use_get_view_history_entry_title(): (entry: ViewHistoryEntry) => string 
+{
+    const i18n = use_app_i18n();
+    const modules = use_module_infos();
+
+    const bible = use_bible_display_settings().bible_display_settings.bible_version;
+
+    const strings = useMemo(() => ({
+        printer: __t("tabs.titles.printer", "Printer"),
+        info: __t("tabs.titles.info", "Info"),
+        module_list: __t("tabs.titles.module_list", "Modules"),
+        settings: __t("tabs.titles.settings", "Settings")
+    }), [i18n]);
+
+    const formatter = use_format_ref_id();
+    const chapter_formatter = use_format_chapter_id();
+
+    const { get_book_display_name, get_bible_display_name } = use_bible_infos()
+
+    return useCallback((entry: ViewHistoryEntry): string => {
+        if (entry.type === "bible_printer")
+        {
+            return strings.printer
+        }
+        else if (entry.type === "chapter")
+        {
+            return chapter_formatter(entry.chapter, bible);
+        }
+        else if (entry.type === "info_page")
+        {
+            return strings.info
+        }
+        else if (entry.type === "module_inspector")
+        {
+            return modules.module_infos[entry.module]?.name ?? entry.module;
+        }
+        else if (entry.type === "module_list")
+        {
+            return strings.module_list
+        }
+        else if (entry.type === "settings")
+        {
+            return strings.settings
+        }
+        else if (entry.type === "verse")
+        {
+            const bible_name = get_bible_display_name(bible);
+            const book_name = get_book_display_name(bible, entry.chapter.book);
+            if (entry.end !== null)
+            {
+                return `${book_name} ${entry.chapter.chapter}:${entry.start}-${entry.end} ${bible_name}`
+            }
+            else 
+            {
+                return `${book_name} ${entry.chapter.chapter}:${entry.start} ${bible_name}`
+            }
+        }
+        else if (entry.type === "word_search" || entry.type === "module_word_search")
+        {
+            return pretty_print_word_search_query(entry.query, get_book_display_name, get_bible_display_name);
+        }
+        else
+        {
+            console.error(`Unknown entry type: ${(entry as any).type}`);
+            return "???";
+        }
+    }, [strings, formatter, get_book_display_name, get_bible_display_name, chapter_formatter, bible])
+}
 
 export async function backend_vh_new_window(entry: ViewHistoryEntry): Promise<string>
 {
@@ -183,14 +260,13 @@ export async function backend_vh_close_tab(window_id: string, tab_index: number)
     return JSON.parse(s);
 }
 
-export async function backend_vh_swap_tabs(window_start: string, tab_start: number, window_end: string, tab_end: string): Promise<boolean>
+export async function backend_vh_swap_tabs(window: string, tab_start: number, tab_end: number): Promise<boolean>
 {
     const s = await invoke<string>("run_view_history_command", {
         command: {
             type: "swap_tabs",
-            window_start,
+            window,
             tab_start,
-            window_end,
             tab_end,
         }
     });
@@ -247,7 +323,7 @@ export async function backend_vh_to_last_bible_page(window_id: string, tab_index
 {
     const s = await invoke<string>("run_view_history_command", {
         command: {
-            type: "to_last_bible_page",
+            type: "to_last_bible_entry",
             window_id,
             tab_index,
         }

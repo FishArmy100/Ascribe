@@ -83,6 +83,7 @@ export default function WindowControlButtons(): React.ReactElement
                 variant="error"
                 on_click={on_close}
                 tooltip={tooltips.close}
+                sfx="none"
                 sx={{
                     margin: theme.spacing(BUTTON_PADDING)
                 }}

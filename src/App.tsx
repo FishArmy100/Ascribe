@@ -9,7 +9,7 @@ import ModuleWordSearchPage from "./pages/modules_pages/module_word_search/Modul
 import BiblePrinterPage from "./pages/bible_printer/BiblePrinterPage";
 import { Box } from "@mui/material";
 import InfoPage from "./pages/info_page/InfoPage";
-import TabBar from "@components/TabBar/TabBar";
+import TabBar from "@components/tab_bar/TabBar";
 import { PAGE_HEADER_SPACING } from "./pages/page_utils";
 
 export default function App(): React.ReactElement

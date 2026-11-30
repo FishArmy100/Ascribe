@@ -103,7 +103,6 @@ export default function ModuleListPage(): React.ReactElement
                 sx={{
                     ml: 2,
                     mr: 2,
-					mb: `calc(100vh - (${theme.spacing(14)}))`,
                 }}
             >
                 {modules.map((m, i) => (

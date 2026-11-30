@@ -16,14 +16,6 @@ export default function use_search_page_strings()
             ],
             { raw, count }
         ),
-        next_page: __t(
-            "pages.search.tooltips.next",
-            "To next page",
-        ),
-        previous_page: __t(
-            "pages.search.tooltips.previous",
-            "To previous page",
-        ),
         select_range_tooltip: (title: string) => __t(
             "pages.search.tooltips.select_range",
             "Select range {{$title}}",

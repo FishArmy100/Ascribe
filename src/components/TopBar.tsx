@@ -3,7 +3,7 @@ import React from "react"
 import { AppSettings } from "../interop/settings"
 import { use_settings } from "./providers/SettingsProvider"
 import { BUTTON_SIZE } from "./core/ImageButton";
-import { TAB_BAR_HEIGHT } from "./TabBar/TabBar";
+import { TAB_BAR_HEIGHT } from "./tab_bar/TabBar";
 
 export function use_top_bar_size(theme: Theme): number 
 {

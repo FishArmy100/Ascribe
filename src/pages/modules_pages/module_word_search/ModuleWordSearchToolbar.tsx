@@ -59,23 +59,7 @@ export default function ModuleWordSearchToolbar({
                         error_message: null,
                     }
                 }
-            }} />  
-            <Divider 
-                orientation="vertical" 
-                flexItem 
-            />          
-            <ImageButton
-                image={images.arrow_turn_left}
-                tooltip={strings.previous_page}
-                disabled={view_history.can_go_back}
-                on_click={() => view_history.back()}
-            />
-            <ImageButton
-                image={images.arrow_turn_right}
-                tooltip={strings.next_page}
-                disabled={view_history.can_go_forward}
-                on_click={() => view_history.forward()}
-            />
+            }} />
                 
             <SubMenuDropdown />
         </TopBar>

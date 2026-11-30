@@ -1,6 +1,6 @@
 import { use_bible_display_settings } from "@components/providers/BibleDisplaySettingsProvider";
 import { use_view_history, ViewHistoryContextType } from "@components/providers/ViewHistoryProvider";
-import { TAB_BAR_HEIGHT } from "@components/TabBar/TabBar";
+import { TAB_BAR_HEIGHT } from "@components/tab_bar/TabBar";
 import * as bible from "@interop/bible";
 import { format_strongs } from "@interop/bible/strongs";
 import { HRefSrc } from "@interop/html_text";

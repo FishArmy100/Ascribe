@@ -239,7 +239,6 @@ export default function InfoPage(): React.ReactElement
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    mb: `calc(100vh - ${theme.spacing(12)})`,
                 }}
             >
                 <Paper

@@ -43,17 +43,6 @@ export default function BiblePrinterPageToolbar({
                 right_aligned={1}
             >
                 <ImageButton 
-                    image={images.backward}
-                    tooltip={strings.back_tooltip}
-                    on_click={handle_back_clicked}
-                />
-
-                <Divider 
-                    orientation="vertical"
-                    flexItem
-                />
-
-                <ImageButton 
                     image={images.download}
                     tooltip={strings.download_tooltip}
                     on_click={on_download}
