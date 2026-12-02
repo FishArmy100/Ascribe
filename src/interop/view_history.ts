@@ -192,7 +192,7 @@ export async function backend_vh_set_selected_tab(window_id: string, tab_index: 
 {
     const s = await invoke<string>("run_view_history_command", {
         command: {
-            type: "new_tab",
+            type: "set_selected_tab",
             window_id,
             tab_index,
         }

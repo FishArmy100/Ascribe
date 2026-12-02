@@ -16,7 +16,7 @@ export interface ViewHistoryContextType
     forward(): Promise<boolean>
     close_window(): Promise<boolean>
     close_tab(tab_index: number): Promise<boolean>
-    swap_tabs(window: string, tab_start: number, tab_end: number): Promise<boolean>
+    swap_tabs(tab_start: number, tab_end: number): Promise<boolean>
     push_mod_word_search(search: string, searched_modules: string[]): Promise<string | null>
     push_search(search: string): Promise<string | null>
     clear_all(): Promise<void>
@@ -82,7 +82,7 @@ export function ViewHistoryProvider({
         forward: () => vh.backend_vh_forward(WINDOW_ID, tab_index),
         close_window: () => vh.backend_vh_close_window(WINDOW_ID),
         close_tab: (idx) => vh.backend_vh_close_tab(WINDOW_ID, idx),
-        swap_tabs: vh.backend_vh_swap_tabs,
+        swap_tabs: (tab_start: number, tab_end: number) =>  vh.backend_vh_swap_tabs(WINDOW_ID, tab_start, tab_end),
         push_mod_word_search: (search, mods) => vh.backend_vh_push_mod_word_search(WINDOW_ID, tab_index, search, mods),
         push_search: (search) => vh.backend_vh_push_search(WINDOW_ID, tab_index, search),
         clear_all: vh.backend_vh_clear_all,

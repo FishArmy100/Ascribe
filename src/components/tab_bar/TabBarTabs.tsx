@@ -8,18 +8,20 @@ import React, { useCallback, useMemo } from "react";
 import { TAB_BAR_HEIGHT } from "./TabBar";
 import { use_view_history } from "@components/providers/ViewHistoryProvider";
 import { use_get_view_history_entry_title } from "@interop/view_history";
-import { WINDOW_ID } from "@utils/window";
-import ImageButton from "@components/core/ImageButton";
-import * as images from "../../assets";
+import { play_sfx } from "@interop/sfx";
+import NewTabButton from "./NewTabButton";
 
-export type TabInfo = { id: string, title: string };
+export type TabInfo = { index: number, title: string };
 
-function SortableTab({ tab, selected, on_select }: {
-    tab: TabInfo, selected: boolean, on_select: (id: string) => void,
+function SortableTab({ tab, selected, on_select, on_close }: {
+    tab: TabInfo, 
+    selected: boolean, 
+    on_select: (index: number) => void,
+    on_close: ((index: number) => void) | null,
 }): React.ReactElement
 {
     const { setNodeRef, attributes, listeners, transform, transition, isDragging } =
-        useSortable({ id: tab.id });
+        useSortable({ id: tab.index });
 
     return (
         <TabBarTab
@@ -30,7 +32,8 @@ function SortableTab({ tab, selected, on_select }: {
             title={tab.title}
             selected={selected}
             dragging={isDragging}
-            on_click={() => on_select(tab.id)}
+            on_click={() => on_select(tab.index)}
+            on_close={on_close ? () => on_close(tab.index) : null}
         />
     );
 }
@@ -52,7 +55,7 @@ export default function TabBarTabs({
 
     const tabs: TabInfo[] = useMemo(() => {
         return view_history.get_window_tabs().map((tab, i) => ({
-            id: i.toString(),
+            index: i,
             title: get_entry_title(tab)
         }))
     }, [view_history])
@@ -69,26 +72,36 @@ export default function TabBarTabs({
     const on_drag_end = useCallback(async ({ active, over }: DragEndEvent) => {
         if (!over || active.id === over.id) return;
 
-        const from = order.findIndex(t => t.id === active.id);
-        const to = order.findIndex(t => t.id === over.id);
+        const from = order.findIndex(t => t.index === active.id);
+        const to = order.findIndex(t => t.index === over.id);
 
-        setOrder(arrayMove(order, from, to));
-        
-        view_history.swap_tabs(WINDOW_ID, from, to);
+        const new_order = arrayMove(order, from, to)
+
+        setOrder(new_order);
+
+        const reordered = await view_history.swap_tabs(from, to);
+        if (!reordered) {
+            setOrder(order);
+            console.error("Failed to reorder tabs: the backend rejected the tab indices.");
+        }
+    }, [view_history, order]);
+
+    const on_select = useCallback((tab: number) => {
+        if (view_history.tab_index !== tab)
+        {
+            play_sfx("toggle_panel");
+        }
+        view_history.set_selected_tab(tab);
     }, [view_history]);
 
-    const on_select = useCallback((id: string) => {
-        const tab = Number.parseInt(id);
-        view_history.set_selected_tab(tab)
+    const on_close = useCallback((tab: number) => {
+        view_history.close_tab(tab);
     }, [view_history]);
 
     const create_new_tab = useCallback(async () => {
-        const new_tab_index = view_history.get_window_tabs().length;
-        await view_history.new_tab(view_history.get_current());
+        const new_tab_index = await view_history.new_tab(view_history.get_current());
         await view_history.set_selected_tab(new_tab_index);
     }, [view_history]);
-
-    const selected_id = `${view_history.tab_index}`;
 
     return (
         <DndContext
@@ -97,7 +110,7 @@ export default function TabBarTabs({
             onDragEnd={on_drag_end}
         >
             <SortableContext 
-                items={order.map(t => t.id)} 
+                items={order.map(t => t.index)} 
                 strategy={horizontalListSortingStrategy}
             >
                 <Box
@@ -117,15 +130,14 @@ export default function TabBarTabs({
                 >
                     {order.map(tab => (
                         <SortableTab
-                            key={tab.id}
+                            key={tab.index}
                             tab={tab}
-                            selected={tab.id === selected_id}
+                            selected={tab.index === view_history.tab_index}
                             on_select={on_select}
+                            on_close={view_history.get_window_tabs().length > 1 ? on_close : null}
                         />
                     ))}
-                    <ImageButton
-                        image={images.plus}
-                        tooltip={null}
+                    <NewTabButton 
                         on_click={create_new_tab}
                     />
                 </Box>

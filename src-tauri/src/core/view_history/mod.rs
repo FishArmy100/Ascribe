@@ -105,7 +105,7 @@ impl ViewHistory
             index: 0,
         });
 
-        Some(window.tabs.len() as u32)
+        Some(window.tabs.len() as u32 - 1)
     }
 
     pub fn set_selected_tab(&mut self, window: &str, tab_index: u32) -> bool
@@ -195,12 +195,32 @@ impl ViewHistory
             return false;
         };
 
+        if window.tabs.len() <= 1
+        {
+            return false;
+        }
+
         if !(tab_index < window.tabs.len() as u32)
         {
             return false;
         }
 
+        let old_tab = window.selected_tab;
+        let new_tab = if old_tab == tab_index
+        {
+            0
+        }
+        else if old_tab < tab_index 
+        {
+            old_tab
+        }
+        else
+        {
+            old_tab - 1
+        };
+
         window.tabs.remove(tab_index as usize);
+        window.selected_tab = new_tab;
         true
     }
 
@@ -215,11 +235,31 @@ impl ViewHistory
             return true;
         }
 
-        let Ok([start_tab, end_tab]) = window.tabs.get_disjoint_mut([start_tab as usize, end_tab as usize]) else {
+        if start_tab as usize >= window.tabs.len() || end_tab as usize >= window.tabs.len()
+        {
             return false;
+        }
+
+        let selected_tab = window.selected_tab;
+        let tab = window.tabs.remove(start_tab as usize);
+        window.tabs.insert(end_tab as usize, tab);
+
+        window.selected_tab = if selected_tab == start_tab {
+            end_tab
+        } 
+        else if start_tab < end_tab && selected_tab > start_tab && selected_tab <= end_tab 
+        {
+            selected_tab - 1
+        } 
+        else if end_tab < start_tab && selected_tab >= end_tab && selected_tab < start_tab 
+        {
+            selected_tab + 1
+        } 
+        else 
+        {
+            selected_tab
         };
 
-        std::mem::swap(start_tab, end_tab);
         true
     }
 
@@ -336,5 +376,40 @@ impl Default for ViewHistoryEntry
         };
 
         entry
+    }
+}
+
+#[cfg(test)]
+mod tests
+{
+    use super::*;
+
+    #[test]
+    fn swap_tabs_moves_tabs_and_preserves_the_selected_tab()
+    {
+        let mut history = ViewHistory::new();
+        let window_id = history.get_windows().next().unwrap().to_owned();
+
+        history.new_tab(&window_id, ViewHistoryEntry::Settings);
+        history.new_tab(&window_id, ViewHistoryEntry::InfoPage);
+        history.new_tab(&window_id, ViewHistoryEntry::BiblePrinter);
+        history.set_selected_tab(&window_id, 2);
+
+        assert!(history.swap_tabs(&window_id, 0, 3));
+
+        let window = &history.windows[&window_id];
+        assert_eq!(window.tabs[0].entries[0], ViewHistoryEntry::Settings);
+        assert_eq!(window.tabs[1].entries[0], ViewHistoryEntry::InfoPage);
+        assert_eq!(window.tabs[2].entries[0], ViewHistoryEntry::BiblePrinter);
+        assert_eq!(window.tabs[3].entries[0], ViewHistoryEntry::default());
+        assert_eq!(window.selected_tab, 1);
+
+        assert!(history.swap_tabs(&window_id, 2, 0));
+
+        let window = &history.windows[&window_id];
+        assert_eq!(window.tabs[0].entries[0], ViewHistoryEntry::BiblePrinter);
+        assert_eq!(window.tabs[1].entries[0], ViewHistoryEntry::Settings);
+        assert_eq!(window.tabs[2].entries[0], ViewHistoryEntry::InfoPage);
+        assert_eq!(window.selected_tab, 2);
     }
 }
