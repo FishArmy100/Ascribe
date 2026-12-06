@@ -64,6 +64,7 @@ const TabBarTab = React.forwardRef<HTMLDivElement, TabBarTabProps>(
                     noWrap
                     color={selected ? theme.palette.getContrastText(theme.palette.primary.dark) : theme.palette.text.primary}
                     sx={{
+                        width: `calc(100% - ${theme.spacing(BUTTON_SIZE / 2)})`,
                         transition: theme.transitions.create("color", {
                             duration: theme.transitions.duration.short,
                         }),
