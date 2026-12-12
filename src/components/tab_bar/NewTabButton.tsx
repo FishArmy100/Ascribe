@@ -45,6 +45,7 @@ export default function NewTabButton({
                     backgroundColor: alpha(theme.palette.primary.main, 0.0),
                     transition: "background-color 0.3s ease",
                     cursor: "pointer",
+                    flexShrink: 0,
             
                     "&:hover": {
                         backgroundColor: alpha(theme.palette.primary.main, 0.5),
