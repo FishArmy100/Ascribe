@@ -97,6 +97,21 @@ impl ViewHistory
         id
     }
 
+    pub fn window_from_tab(&mut self, window_id: &str, tab_index: u32) -> Option<String>
+    {
+        let window = self.windows.get(window_id)?;
+        let tab = window.tabs.get(tab_index as usize)?;
+
+        let id = get_uuid();
+        let mut new_window = WindowHistory::new(id.clone());
+        new_window.tabs.clear();
+        new_window.tabs.push(tab.clone());
+
+        self.windows.insert(id.clone(), new_window);
+
+        Some(id)
+    }
+
     pub fn new_tab(&mut self, window: &str, entry: ViewHistoryEntry) -> Option<u32>
     {
         let window = self.windows.get_mut(window)?;

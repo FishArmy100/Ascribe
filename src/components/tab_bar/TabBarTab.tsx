@@ -11,10 +11,11 @@ export type TabBarTabProps = {
     dragging?: boolean,
     on_click: () => void,
     on_close: (() => void) | null,
+    display: boolean,
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "onClick" | "title">;
 
 const TabBarTab = React.forwardRef<HTMLDivElement, TabBarTabProps>(
-    function TabBarTab({ title, selected, dragging, on_click, on_close, style, ...rest }, ref)
+    function TabBarTab({ title, selected, dragging, on_click, on_close, style, display, ...rest }, ref)
     {
         const theme = useTheme();
         const appearance_transition = theme.transitions.create(
@@ -24,6 +25,17 @@ const TabBarTab = React.forwardRef<HTMLDivElement, TabBarTabProps>(
         const transition = style?.transition
             ? `${style.transition}, ${appearance_transition}`
             : appearance_transition;
+
+        let opacity = 1;
+        if (dragging)
+        {
+            opacity = 0.8;
+        }
+
+        if (!display)
+        {
+            opacity = 0;
+        }
 
         return (
             <Box
@@ -53,7 +65,7 @@ const TabBarTab = React.forwardRef<HTMLDivElement, TabBarTabProps>(
                     borderBottomColor: selected ? "transparent" : theme.palette.divider,
                     
                     cursor: dragging ? "grabbing" : "pointer",
-                    opacity: dragging ? 0.8 : 1,
+                    opacity,
                     boxShadow: dragging ? theme.shadows[4] : "none",
                     zIndex: dragging ? 1 : "auto",
                     userSelect: "none",

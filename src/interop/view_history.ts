@@ -176,6 +176,19 @@ export async function backend_vh_new_window(entry: ViewHistoryEntry): Promise<st
     return JSON.parse(s);
 }
 
+export async function backend_vh_window_from_tab(window_id: string, tab_index: number): Promise<string | null>
+{
+    const s = await invoke<string>("run_view_history_command", {
+        command: {
+            type: "window_from_tab",
+            window_id,
+            tab_index,
+        }
+    });
+    
+    return JSON.parse(s);
+}
+
 export async function backend_vh_new_tab(window_id: string, entry: ViewHistoryEntry): Promise<number>
 {
     const s = await invoke<string>("run_view_history_command", {

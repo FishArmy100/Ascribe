@@ -53,6 +53,11 @@ pub enum ViewHistoryCommand
         tab_start: u32,
         tab_end: u32,
     },
+    WindowFromTab
+    {
+        window_id: String,
+        tab_index: u32,
+    },
     PushModWordSearch
     {
         window_id: String,
@@ -321,6 +326,13 @@ pub fn run_view_history_command(
         ViewHistoryCommand::ToLastBibleEntry { window_id, tab_index } => {
             let result = update_view_history(view_history, &app_handle, |view_history| {
                 view_history.to_last_bible_entry(&window_id, tab_index)
+            });
+
+            Some(serde_json::to_string(&result).unwrap())
+        },
+        ViewHistoryCommand::WindowFromTab { window_id, tab_index } => {
+            let result = update_view_history(view_history, &app_handle, |view_history| {
+                view_history.window_from_tab(&window_id, tab_index)
             });
 
             Some(serde_json::to_string(&result).unwrap())

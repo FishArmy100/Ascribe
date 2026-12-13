@@ -22,6 +22,7 @@ export interface ViewHistoryContextType
     clear_all(): Promise<void>
     push_ref_id(id: RefId): Promise<void>,
     to_last_bible_entry(): Promise<boolean>,
+    window_from_tab(tab: number): Promise<string | null>,
 
     readonly selected_tab: number,
     readonly can_go_back: boolean,
@@ -88,6 +89,7 @@ export function ViewHistoryProvider({
         clear_all: vh.backend_vh_clear_all,
         get_info: () => current!,
         push_ref_id: (id) => push_ref_id(WINDOW_ID, tab_index, id),
+        window_from_tab: (tab) => vh.backend_vh_window_from_tab(WINDOW_ID, tab),
         selected_tab: tab_index,
         
         get_current,

@@ -45,7 +45,7 @@ pub fn run()
             view_history.visit(|view_history| {
                 for window_id in view_history.get_windows()
                 {
-                    window::spawn_window(app.handle(), window_id.to_owned()).unwrap();
+                    window::spawn_window(app.handle().clone(), window_id.to_owned());
                 }
             });
 
