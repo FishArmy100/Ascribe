@@ -32,6 +32,11 @@ impl<T> Shared<T>
         self.0.lock().unwrap()
     }
 
+    pub fn set(&self, value: T)
+    {
+        *self.0.lock().unwrap() = value
+    }
+
     pub fn inner(&self) -> &Arc<Mutex<T>>
     {
         &self.0

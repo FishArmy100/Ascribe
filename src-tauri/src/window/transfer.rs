@@ -1,0 +1,177 @@
+use std::{thread::{self, JoinHandle}, time::Duration};
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewWindow};
+
+use crate::{core::utils::{Shared, get_uuid}, window::spawn_window};
+
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "type")]
+pub enum TabTransferCommand
+{
+    Start
+    {
+        label: String,
+        window_id: String,
+        tab_id: u32,
+    },
+    Cancel,
+    Finish,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "type")]
+pub enum TabTransferEvent
+{
+    Entered,
+    Exited,
+    Finished,
+}
+
+struct TabData
+{
+    pub label: String,
+    pub window_id: String,
+    pub tab_id: u32,
+    pub preview_window: String,
+}
+
+type TransferThread = JoinHandle<Option<String>>;
+
+#[derive(Clone)]
+pub struct TabTransferState
+{
+    data: Shared<Option<TabData>>,
+    thread: Shared<Option<TransferThread>>,
+}
+
+impl TabTransferState
+{
+    pub fn get(app: &AppHandle) -> State<'_, TabTransferState>
+    {
+        match app.try_state::<TabTransferState>()
+        {
+            Some(state) => state,
+            None => {
+                app.manage(TabTransferState {
+                    data: Shared::new(None),
+                    thread: Shared::new(None),
+                });
+                app.state::<TabTransferState>()
+            }
+        }
+    }
+}
+
+
+#[tauri::command(rename_all = "snake_case")]
+pub fn run_tab_transfer_command(app: AppHandle, command: TabTransferCommand, state: State<'_, TabTransferState>)
+{
+    match command
+    {
+        TabTransferCommand::Start { label, window_id, tab_id } => start_transfer(app, state, label, window_id, tab_id),
+        TabTransferCommand::Cancel => cancel_transfer(app, state),
+        TabTransferCommand::Finish => {
+            
+        },
+    }
+} 
+
+fn cancel_transfer(app: AppHandle, state: State<'_, TabTransferState>)
+{
+    if let Some(_) = state.data.get().take()
+    {
+        state.thread.get().take().unwrap().join().unwrap();
+    }
+        
+}
+
+fn finish_transfer(app: AppHandle, state: State<'_, TabTransferState>)
+{
+    
+}
+
+fn start_transfer(app: AppHandle, state: State<'_, TabTransferState>, label: String, window_id: String, tab_id: u32)
+{
+    cancel_transfer(app.clone(), state.clone()); // cancel whatever is currently being transferred
+    let id = get_uuid();
+
+    spawn_window(app.clone(), id.clone());
+
+    state.data.set(Some(TabData { 
+        label, 
+        window_id, 
+        tab_id, 
+        preview_window: id, 
+    }));
+    
+    let data = state.data.clone();
+    let thread = get_transfer_thread(app, data);
+
+    state.thread.set(Some(thread));
+}
+
+fn get_transfer_thread(app: AppHandle, data: Shared<Option<TabData>>) -> TransferThread
+{
+    let thread = thread::spawn(move || {
+        let mut selected_window: Option<String> = None;
+        while data.get().is_some()
+        {
+            let Ok(pos) = app.cursor_position() else {
+                thread::sleep(Duration::from_millis(16));
+                continue;
+            };
+
+            let curser = pos.cast::<i32>();
+
+            let selected_window_hovered =  selected_window.as_ref()
+                .is_some_and(|w| 
+                    app.webview_windows().get(w)
+                        .is_some_and(|w| window_contains_pos(w, curser))
+                );
+
+            if !selected_window_hovered
+            {
+                if let Some(label) = selected_window.take() && 
+                   let Some(w) = app.get_webview_window(&label)
+                {
+                    w.emit_to(target, event, payload)
+                }
+
+                selected_window = app.webview_windows().values()
+                    .find(|w| window_contains_pos(*w, curser))
+                    .map(|w| w.label().to_owned())
+            }
+        
+            // Add a small delay so that we don't update this EVERY tick
+            thread::sleep(Duration::from_millis(16));
+        }
+
+        selected_window
+    });
+    thread
+}
+
+fn window_contains_pos(window: &WebviewWindow, curser: PhysicalPosition<i32>) -> bool
+{
+    let Ok(pos) = window.inner_position() else {
+        return false;
+    };
+
+    let Ok(size) = window.inner_size() else {
+        return false;
+    };
+
+    if curser.x < pos.x || curser.x > pos.x + size.width as i32 
+    {
+        return false;
+    }
+
+    if curser.y < pos.y || curser.y > pos.y + size.height as i32 
+    {
+        return false;
+    }
+
+    true
+}

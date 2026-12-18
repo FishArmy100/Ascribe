@@ -1,3 +1,5 @@
+pub mod transfer;
+
 use itertools::Itertools;
 use log::error;
 use tauri::{AppHandle, Listener, Manager, WebviewUrl, WebviewWindowBuilder};
