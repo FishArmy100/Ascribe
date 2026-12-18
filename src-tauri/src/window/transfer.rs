@@ -133,11 +133,11 @@ fn get_transfer_thread(app: AppHandle, data: Shared<Option<TabData>>) -> Transfe
 
             if !selected_window_hovered
             {
-                if let Some(label) = selected_window.take() && 
-                   let Some(w) = app.get_webview_window(&label)
-                {
-                    w.emit_to(target, event, payload)
-                }
+                // if let Some(label) = selected_window.take() && 
+                //    let Some(w) = app.get_webview_window(&label)
+                // {
+                //     w.emit_to(target, event, payload)
+                // }
 
                 selected_window = app.webview_windows().values()
                     .find(|w| window_contains_pos(*w, curser))
