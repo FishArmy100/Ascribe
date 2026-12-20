@@ -3,7 +3,7 @@ use std::{thread::{self, JoinHandle}, time::Duration};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewWindow};
 
-use crate::{core::utils::{Shared, get_uuid}, window::spawn_window};
+use crate::{core::{app_state::AppState, utils::{Shared, get_uuid}, view_history::{ViewHistory, event::update_view_history}}, window::spawn_window};
 
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -20,8 +20,10 @@ pub enum TabTransferCommand
     Finish,
 }
 
+pub const TAB_TRANSFER_EVENT_NAME: &str = "tab-transfer-event";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case", tag = "type")]
+#[serde(rename_all = "snake_case")]
 pub enum TabTransferEvent
 {
     Entered,
@@ -64,17 +66,19 @@ impl TabTransferState
     }
 }
 
-
 #[tauri::command(rename_all = "snake_case")]
-pub fn run_tab_transfer_command(app: AppHandle, command: TabTransferCommand, state: State<'_, TabTransferState>)
+pub fn run_tab_transfer_command(
+    app: AppHandle, 
+    command: TabTransferCommand, 
+    view_history: AppState<'_, ViewHistory>, 
+    state: State<'_, TabTransferState>
+)
 {
     match command
     {
         TabTransferCommand::Start { label, window_id, tab_id } => start_transfer(app, state, label, window_id, tab_id),
         TabTransferCommand::Cancel => cancel_transfer(app, state),
-        TabTransferCommand::Finish => {
-            
-        },
+        TabTransferCommand::Finish => finish_transfer(app, state, view_history),
     }
 } 
 
@@ -82,14 +86,29 @@ fn cancel_transfer(app: AppHandle, state: State<'_, TabTransferState>)
 {
     if let Some(_) = state.data.get().take()
     {
-        state.thread.get().take().unwrap().join().unwrap();
+        if let Some(label) = state.thread.get().take().unwrap().join().unwrap() &&
+           let Some(window) = app.get_webview_window(&label)
+        {
+            window.emit_to(label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
+        }
     }
         
 }
 
-fn finish_transfer(app: AppHandle, state: State<'_, TabTransferState>)
+fn finish_transfer(app: AppHandle, state: State<'_, TabTransferState>, view_history: AppState<'_, ViewHistory>)
 {
-    
+    if let Some(data) = state.data.get().take() &&
+       let Some(window_label) = state.thread.get().take().unwrap().join().unwrap()
+    {
+        if let Some(window) = app.get_webview_window(&window_label)
+        {
+            window.emit_to(&window_label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
+        }
+
+        update_view_history(view_history, &app, move |vh| {
+            vh.move_tab(&data.window_id, data.tab_id, &window_label)
+        });
+    }
 }
 
 fn start_transfer(app: AppHandle, state: State<'_, TabTransferState>, label: String, window_id: String, tab_id: u32)
@@ -133,15 +152,24 @@ fn get_transfer_thread(app: AppHandle, data: Shared<Option<TabData>>) -> Transfe
 
             if !selected_window_hovered
             {
-                // if let Some(label) = selected_window.take() && 
-                //    let Some(w) = app.get_webview_window(&label)
-                // {
-                //     w.emit_to(target, event, payload)
-                // }
+                // If there was a selected window, it is no longer being hovered so updated it
+                if let Some(label) = selected_window.take() && 
+                   let Some(w) = app.get_webview_window(&label)
+                {
+                    w.emit_to(label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
+                }
 
+                // See if the user is hovering over a window
                 selected_window = app.webview_windows().values()
                     .find(|w| window_contains_pos(*w, curser))
-                    .map(|w| w.label().to_owned())
+                    .map(|w| w.label().to_owned());
+
+                // If a new window is being hovered, update it
+                if let Some(label) = &selected_window && 
+                   let Some(w) = app.get_webview_window(label)
+                {
+                    w.emit_to(label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Entered).unwrap()
+                }
             }
         
             // Add a small delay so that we don't update this EVERY tick

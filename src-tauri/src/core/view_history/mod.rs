@@ -112,6 +112,32 @@ impl ViewHistory
         Some(id)
     }
 
+    pub fn move_tab(&mut self, from_window: &str, tab_index: u32, to_window: &str) -> bool
+    {
+        if from_window == to_window {
+            return true;
+        }
+
+        let [Some(from), Some(to)] = self.windows.get_disjoint_mut([from_window, to_window]) else {
+            return false;
+        };
+
+        if from.tabs.len() <= tab_index as usize
+        {
+            return false;
+        }
+
+        let tab = from.tabs.remove(tab_index as usize);
+        to.tabs.push(tab);
+
+        if from.tabs.len() == 0
+        {
+            self.close_window(from_window);
+        }
+
+        true
+    }
+
     pub fn new_tab(&mut self, window: &str, entry: ViewHistoryEntry) -> Option<u32>
     {
         let window = self.windows.get_mut(window)?;

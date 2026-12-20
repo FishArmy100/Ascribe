@@ -85,6 +85,7 @@ pub fn run()
             bible::printing::printing_cmd::run_print_command,
             reader::reader_cmd::run_reader_command,
             core::app::open_save_in_file_explorer,
+            window::transfer::run_tab_transfer_command,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
