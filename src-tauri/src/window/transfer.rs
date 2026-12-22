@@ -23,9 +23,13 @@ pub enum TabTransferCommand
 pub const TAB_TRANSFER_EVENT_NAME: &str = "tab-transfer-event";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[serde(rename_all = "snake_case", tag = "type")]
 pub enum TabTransferEvent
 {
+    Started
+    {
+        source_window: String,
+    },
     Entered,
     Exited,
     Finished,
@@ -82,39 +86,13 @@ pub fn run_tab_transfer_command(
     }
 } 
 
-fn cancel_transfer(app: AppHandle, state: State<'_, TabTransferState>)
-{
-    if let Some(_) = state.data.get().take()
-    {
-        if let Some(label) = state.thread.get().take().unwrap().join().unwrap() &&
-           let Some(window) = app.get_webview_window(&label)
-        {
-            window.emit_to(label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
-        }
-    }
-        
-}
-
-fn finish_transfer(app: AppHandle, state: State<'_, TabTransferState>, view_history: AppState<'_, ViewHistory>)
-{
-    if let Some(data) = state.data.get().take() &&
-       let Some(window_label) = state.thread.get().take().unwrap().join().unwrap()
-    {
-        if let Some(window) = app.get_webview_window(&window_label)
-        {
-            window.emit_to(&window_label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
-        }
-
-        update_view_history(view_history, &app, move |vh| {
-            vh.move_tab(&data.window_id, data.tab_id, &window_label)
-        });
-    }
-}
-
 fn start_transfer(app: AppHandle, state: State<'_, TabTransferState>, label: String, window_id: String, tab_id: u32)
 {
     cancel_transfer(app.clone(), state.clone()); // cancel whatever is currently being transferred
     let id = get_uuid();
+
+    // Tell the frontend we are starting a transfer
+    app.emit(TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Started { source_window: window_id.clone() }).unwrap();
 
     spawn_window(app.clone(), id.clone());
 
@@ -129,6 +107,43 @@ fn start_transfer(app: AppHandle, state: State<'_, TabTransferState>, label: Str
     let thread = get_transfer_thread(app, data);
 
     state.thread.set(Some(thread));
+}
+
+fn cancel_transfer(app: AppHandle, state: State<'_, TabTransferState>)
+{
+    if let Some(_) = state.data.get().take()
+    {
+        if let Some(label) = state.thread.get().take().unwrap().join().unwrap() &&
+           let Some(window) = app.get_webview_window(&label)
+        {
+            window.emit_to(label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
+        }
+    }
+
+    // Tell the frontend that the transfer is finished. 
+    // It does not have to worry about if it was canceled or succeeded
+    app.emit(TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Finished).unwrap();
+}
+
+fn finish_transfer(app: AppHandle, state: State<'_, TabTransferState>, view_history: AppState<'_, ViewHistory>)
+{
+    // If we had some data and were hovering over a window, transfer the tab to the other window
+    if let Some(data) = state.data.get().take() &&
+       let Some(window_label) = state.thread.get().take().unwrap().join().unwrap()
+    {
+        if let Some(window) = app.get_webview_window(&window_label)
+        {
+            window.emit_to(&window_label, TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Exited).unwrap()
+        }
+
+        update_view_history(view_history, &app, move |vh| {
+            vh.move_tab(&data.window_id, data.tab_id, &window_label)
+        });
+    }
+
+    // Tell the frontend that the transfer is finished. 
+    // It does not have to worry about if it was canceled or succeeded
+    app.emit(TAB_TRANSFER_EVENT_NAME, TabTransferEvent::Finished).unwrap();
 }
 
 fn get_transfer_thread(app: AppHandle, data: Shared<Option<TabData>>) -> TransferThread
